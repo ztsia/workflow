@@ -22,9 +22,9 @@ import { pathToFileURL } from 'node:url';
 // current generation; an unknown model is priced as current Opus. A Haiku 5.5 call whose prompt is over 100K tokens
 // costs HAIKU_LONG times as much.
 export const PRICES = [
-  [/fable|mythos/i, 8, 40, 0.2],
+  [/(fable|mythos)-5-1(?!\d)/i, 10, 50, 0.25], [/(fable|mythos)-5(?!-\d(?!\d))/i, 10, 50, 1], [/fable|mythos/i, 8, 40, 0.2],
   [/opus-5-[5-9]/i, 4, 20, 0.2], [/opus-(5|4)/i, 5, 25, 0.5], [/opus/i, 4, 20, 0.2],
-  [/sonnet-5/i, 2, 10, 0.1], [/sonnet-4|sonnet-3/i, 3, 15, 0.3], [/sonnet/i, 2, 10, 0.1],
+  [/sonnet-5-[5-9]/i, 2, 10, 0.1], [/sonnet-5/i, 2, 10, 0.2], [/sonnet-4|sonnet-3/i, 3, 15, 0.3], [/sonnet/i, 2, 10, 0.1],
   [/haiku-5/i, 0.1, 0.5, 0.01], [/haiku-4|haiku-3/i, 1, 5, 0.1], [/haiku/i, 0.1, 0.5, 0.01],
 ];
 export function priceOf(model = '') { const p = PRICES.find(([re]) => re.test(model || '')) ?? PRICES.find(([re]) => re.test('opus')); return { in: p[1], out: p[2], read: p[3] }; }

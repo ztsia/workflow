@@ -100,9 +100,11 @@ Relay line 1 of `V/verdict.md`, its `Report:` line, and by outcome:
 **The owner gets only what needs the owner.** For each open item, run what the session can run before
 relaying it: the command, the page in a browser, the file, the published URL. A behaviour of the app
 gets the missing end-to-end test or map entry, then `qa verify --full` once, with all of them in.
-Anything else gets its command and output in `V/ledger.md`, and the owner is told the answer, not asked
-to find it. What's left (a phone in hand, a real key, a judgement of taste) goes to the owner as one
-list, with steps a phone can follow. Only the owner waives.
+A manual row the reviewer marked `ask: session: …` is yours to close: run exactly what it names, put the
+command and its output in `V/ledger.md`, and when it shows what the row says it must, write the waiver
+`proven, see ledger.md: <result> (session, <date>)`; when it doesn't, that's a finding to fix. What's left (a phone in hand, a real key, a judgement of taste) goes to the owner as one
+list, with steps a phone can follow. Every other
+waiver is the owner's.
 
 A waiver is a line in `V/waivers.md`: `- [<row id>] waived: <reason> (<who>, <YYYY-MM-DD>)`; `qa verify`
 on the same head applies it by script, with no run.
@@ -120,8 +122,8 @@ genuinely ambiguous, that's a brief bug: fix it, because the next slice will mis
 ## Fixing
 
 **Who makes each fix** is the `brief` skill's *After QA rejects*, by shape versus fill: the main session
-only for a fix that changes the shape, carries a design call or touches a non-negotiable; a new Haiku
-implementer for any fix already decided, however long; the agent that built the part, resumed, only when
+only for a fix that changes the shape, carries a design call, touches a non-negotiable or is smaller than
+its brief would be; a new Haiku implementer for any other fix already decided, however long; the agent that built the part, resumed, only when
 it finished recently. A test that guards a fix fails on the code before the fix: red first, or shown
 failing under the exact break QA used.
 

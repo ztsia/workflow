@@ -43,7 +43,7 @@ test('no brief for the branch but a handoff → the shorter session rules', (t) 
   assert.doesNotMatch(r.stdout, /unit table/);
 });
 
-test('from the second compaction on, the rules end with the hand-off; the first and a QA session have none', (t) => {
+test('from the second compaction on, the rules end with the hand-off; the first, a subagent and a QA session have none', (t) => {
   const dir = checkout(t, 'B02/abc', { 'docs/briefs/B02-abc.md': '# B02\n', 'docs/handoff.md': '# h\n' });
   const transcript = join(dir, 't.jsonl');
   const boundary = `${JSON.stringify({ type: 'system', subtype: 'compact_boundary' })}\n`;
@@ -52,6 +52,7 @@ test('from the second compaction on, the rules end with the hand-off; the first 
   assert.doesNotMatch(run(input(dir, { transcript_path: transcript })).stdout, /hand off/);
   writeFileSync(transcript, quoted + boundary);
   assert.match(run(input(dir, { transcript_path: transcript })).stdout, /^This is compaction 2 of this session\. .*hand off/m);
+  assert.doesNotMatch(run(input(dir, { transcript_path: transcript, agent_id: 'a1', agent_type: 'workflow:implementer' })).stdout, /hand off/);
   assert.equal(run(input(dir, { transcript_path: transcript, agent_type: 'workflow:qa-reviewer' })).stdout, '');
 });
 

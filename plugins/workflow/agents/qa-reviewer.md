@@ -84,8 +84,10 @@ suites mode the same holds: cite a suite only when its browser tests cover the c
 cite, first write the sad-path map entry that would capture it; when the walk cannot, the row is
 `manual — ask: no browser check covers this: <what to do in the app and what should show>`, with a gaps line.
 
-**Manual is only for what no command, browser or file can show.** What a command run in the repo would answer (a
-build, a file's content, a published page, a CI result) takes the rung that reads it, never a question for a person.
+**A manual row says who can answer it.** What a command or a public page would show, and no rung expresses (a build,
+a CI run, a published URL), is `manual — ask: session: <the exact command or URL, and what it must show>`: the build
+session runs it. A plain `ask:` is for the owner alone: a phone in hand, a real key, a judgement. Never `session:` for
+how the app looks or behaves.
 
 Rungs 2 and 3 count only when the project already has them (the fixture route is in the map; the stub is declared in
 qa.json `stubs`); never invent one. **Rung 3 names a declared stub id**, never anything else: write it on the row

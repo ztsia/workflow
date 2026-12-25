@@ -4,7 +4,8 @@
 //   - a slice session: the checkout is on <label>/<name> and docs/briefs/<label>-<name>.md exists (the rules'
 //     "one brief, one branch");
 //   - any other session in a project with docs/handoff.md: the shorter session rules.
-// From a session's second compaction on, either one ends by telling it to finish the unit in flight and hand off.
+// From a session's second compaction on, either one ends by telling it to finish the unit in flight and hand off;
+// never in a subagent (its input carries an agent_id), which has no session to hand off.
 // Never to a QA session: one whose agent_type starts 'workflow:qa', or whose session name (the last agent-name line
 // `claude --name` wrote in its transcript_path) starts 'qa:' or 'workflow:qa' — the QA runner's headless sessions
 // run in the build's checkout. Anywhere else, print nothing. Never fails the compaction: every error is exit 0 with
@@ -94,7 +95,7 @@ function main() {
   try {
     let input = {};
     try { input = JSON.parse(readFileSync(0, 'utf8') || '{}'); } catch { /* no input */ }
-    const text = keepRules({ cwd: input.cwd || process.cwd(), agentType: input.agent_type, name: sessionName(input.transcript_path), before: compactions(input.transcript_path) });
+    const text = keepRules({ cwd: input.cwd || process.cwd(), agentType: input.agent_type, name: sessionName(input.transcript_path), before: input.agent_id ? 0 : compactions(input.transcript_path) });
     if (text) process.stdout.write(`${text}\n`);
   } catch { /* never fail the compaction */ }
   process.exit(0);

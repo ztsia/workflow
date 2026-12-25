@@ -15,6 +15,8 @@ It comes before the owner is asked to try the app, not after.
 ## Before it starts
 
 1. **The app running** at the head commit: `qa sandbox up --at HEAD`, or the project's dev command.
+   Start no `qa verify` and no other `qa sandbox up` until the walk ends: each takes this sandbox down. When
+   the walk ends, even on a failure, `qa sandbox down <name>`.
 2. **Real content:** what the owner would really put in, at its real size, from the project's gitignored
    private folder or its fixtures. Made-up filler hides the problems. With none available, use the
    largest realistic fixture and say so in the report. Never put real personal data in the repo, the

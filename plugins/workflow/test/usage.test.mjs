@@ -46,6 +46,12 @@ test('prices: an explicit cache-read price per model, and the family rates', () 
   assert.equal(priceOf('claude-sonnet-5-6').read, 0.1);
   assert.deepEqual(priceOf('claude-opus-5-6'), { in: 4, out: 20, read: 0.2 });
   assert.deepEqual(priceOf('claude-fable-5-2'), { in: 8, out: 40, read: 0.2 });
+  // an older version still served keeps its own price, with or without a date in its id
+  assert.deepEqual(priceOf('claude-fable-5-1'), { in: 10, out: 50, read: 0.25 });
+  assert.deepEqual(priceOf('claude-fable-5'), { in: 10, out: 50, read: 1 });
+  assert.deepEqual(priceOf('claude-fable-5-20260601'), { in: 10, out: 50, read: 1 });
+  assert.equal(priceOf('claude-sonnet-5').read, 0.2);
+  assert.equal(priceOf('fable').out, 40);
   // an unknown model is priced as current Opus
   assert.deepEqual(priceOf('some-other-model'), { in: 4, out: 20, read: 0.2 });
 });
