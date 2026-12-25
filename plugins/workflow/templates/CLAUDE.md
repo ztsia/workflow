@@ -68,7 +68,7 @@ From the repo root:
 <Where this project departs from the workflow plugin's rules, one line each, with the decision that
 chose it. Empty is fine. A departure from one skill goes in `docs/workflow/<skill>.md` instead.>
 
-<For instance: which slices or changes run the main session on Opus instead of the settings' Sonnet
-(prompts, skills, agent definitions, the hardest slices); a larger context window
+<For instance: running the main session on Sonnet at `high` (`model`, `effortLevel`) when the plan's
+limits run short; a larger context window
 (`autoCompactWindow` in `.claude/settings.json`) when the session also plans ahead, knowing every
 token in it is re-read on every call.>

@@ -4,6 +4,7 @@
 //   - a slice session: the checkout is on <label>/<name> and docs/briefs/<label>-<name>.md exists (the rules'
 //     "one brief, one branch");
 //   - any other session in a project with docs/handoff.md: the shorter session rules.
+// From a session's second compaction on, either one ends by telling it to finish the unit in flight and hand off.
 // Never to a QA session: one whose agent_type starts 'workflow:qa', or whose session name (the last agent-name line
 // `claude --name` wrote in its transcript_path) starts 'qa:' or 'workflow:qa' — the QA runner's headless sessions
 // run in the build's checkout. Anywhere else, print nothing. Never fails the compaction: every error is exit 0 with
@@ -52,6 +53,21 @@ export function sliceRules({ cwd }) {
   ].join('\n');
 }
 
+// Compactions the transcript already holds (one compact_boundary line each); this one is not in it yet.
+export function compactions(transcriptPath) {
+  if (!transcriptPath) return 0;
+  let n = 0;
+  try {
+    for (const line of readFileSync(transcriptPath, 'utf8').split('\n')) {
+      if (!line.includes('"compact_boundary"')) continue;
+      try { const d = JSON.parse(line); if (d.type === 'system' && d.subtype === 'compact_boundary') n++; } catch { /* not a line */ }
+    }
+  } catch { /* no transcript */ }
+  return n;
+}
+
+export const handOff = (nth) => `This is compaction ${nth} of this session. Make the summary's next step: finish the unit in flight, start no other, then hand off as the workflow rules say (*Handing off mid-slice*), so a fresh session carries on from docs/handoff.md.`;
+
 // The session's name: the last agent-name line of its transcript (`claude --name`), or null.
 export function sessionName(transcriptPath) {
   if (!transcriptPath) return null;
@@ -68,16 +84,17 @@ export function sessionName(transcriptPath) {
 export const isQa = ({ agentType, name }) =>
   String(agentType ?? '').startsWith('workflow:qa') || /^(qa:|workflow:qa)/.test(String(name ?? ''));
 
-export function keepRules({ cwd, agentType, name = null }) {
+export function keepRules({ cwd, agentType, name = null, before = 0 }) {
   if (isQa({ agentType, name })) return '';
-  return sliceRules({ cwd });
+  const rules = sliceRules({ cwd });
+  return rules && before > 0 ? `${rules}\n${handOff(before + 1)}` : rules;
 }
 
 function main() {
   try {
     let input = {};
     try { input = JSON.parse(readFileSync(0, 'utf8') || '{}'); } catch { /* no input */ }
-    const text = keepRules({ cwd: input.cwd || process.cwd(), agentType: input.agent_type, name: sessionName(input.transcript_path) });
+    const text = keepRules({ cwd: input.cwd || process.cwd(), agentType: input.agent_type, name: sessionName(input.transcript_path), before: compactions(input.transcript_path) });
     if (text) process.stdout.write(`${text}\n`);
   } catch { /* never fail the compaction */ }
   process.exit(0);

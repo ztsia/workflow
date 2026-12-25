@@ -18,15 +18,19 @@ import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-// $ per million tokens: [model, input, output, cache read]. List prices of 6 Oct 2026. First match wins; a family alone is its
-// current generation; an unknown model is priced as Opus 5.5. Haiku 5.5 above 100K prompt tokens is not told apart.
+// $ per million tokens: [model, input, output, cache read]. List prices of 25 Dec 2026. First match wins; a family alone is its
+// current generation; an unknown model is priced as current Opus. A Haiku 5.5 call whose prompt is over 100K tokens
+// costs HAIKU_LONG times as much.
 export const PRICES = [
-  [/fable|mythos/i, 10, 50, 0.25],
-  [/opus-5-5/i, 4, 20, 0.2], [/opus-(5|4)/i, 5, 25, 0.5], [/opus/i, 4, 20, 0.2],
-  [/sonnet-5/i, 2, 10, 0.2], [/sonnet-4|sonnet-3/i, 3, 15, 0.3], [/sonnet/i, 2, 10, 0.2],
+  [/fable|mythos/i, 8, 40, 0.2],
+  [/opus-5-[5-9]/i, 4, 20, 0.2], [/opus-(5|4)/i, 5, 25, 0.5], [/opus/i, 4, 20, 0.2],
+  [/sonnet-5/i, 2, 10, 0.1], [/sonnet-4|sonnet-3/i, 3, 15, 0.3], [/sonnet/i, 2, 10, 0.1],
   [/haiku-5/i, 0.1, 0.5, 0.01], [/haiku-4|haiku-3/i, 1, 5, 0.1], [/haiku/i, 0.1, 0.5, 0.01],
 ];
-export function priceOf(model = '') { const p = PRICES.find(([re]) => re.test(model || '')) ?? PRICES[1]; return { in: p[1], out: p[2], read: p[3] }; }
+export function priceOf(model = '') { const p = PRICES.find(([re]) => re.test(model || '')) ?? PRICES.find(([re]) => re.test('opus')); return { in: p[1], out: p[2], read: p[3] }; }
+export const HAIKU_LONG = 5;
+export const HAIKU_LONG_OVER = 100_000;
+export const longPrompt = (model, prompt) => (/haiku-5/i.test(model ?? '') && prompt > HAIKU_LONG_OVER ? HAIKU_LONG : 1);
 export const CACHE_WRITE_5M = 1.25;
 export const CACHE_WRITE_1H = 2;
 
@@ -130,7 +134,8 @@ export function readTranscript(file) {
         (u.cache_read_input_tokens ?? 0) * p.read +
         w5m * p.in * CACHE_WRITE_5M +
         w1h * p.in * CACHE_WRITE_1H +
-        (u.output_tokens ?? 0) * p.out) /
+        (u.output_tokens ?? 0) * p.out) *
+      longPrompt(model, contextOf(raw)) /
       1e6;
     t.maxContext = Math.max(t.maxContext, contextOf(raw));
     for (const a of advisorCalls(raw)) {

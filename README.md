@@ -11,14 +11,14 @@ from the projects that proved it (Sen's build first).
 | `rules.md` | The workflow's rules: handoff rotation, one brief one branch, the owner's rules, the main session as the brain. Loaded into every session by the hook, under its 10,000-character limit |
 | `hooks/hooks.json`, `scripts/session-start.sh` | The SessionStart hook: the rules, a pointer at the handoff and, in the cloud, the newest slice branch |
 | `hooks/implementer-model.mjs` | Refuses a Sonnet `workflow:implementer` whose brief has no `Sonnet because:` line |
-| `hooks/pre-compact.mjs` | Tells a compaction what to keep: the brief, the unit table, units in flight, decisions, the QA round |
+| `hooks/pre-compact.mjs` | Tells a compaction what to keep: the brief, the unit table, units in flight, decisions, the QA round; from the second one on, to hand off |
 | `agents/implementer.md` | `workflow:implementer`: carries out a unit already decided; Haiku at high effort by default, Sonnet only with a `Sonnet because:` line in its brief |
 | `agents/qa-reviewer.md` | `workflow:qa-reviewer`: QA's planner and judge, run headless by `qa verify`. Plans evidence for each acceptance criterion from the brief alone, then rules on what the scripts gathered |
 | `agents/qa-eyes.md` | `workflow:qa-eyes`: each changed screen and each tap's filmstrip, looked at as a person would, with fixed questions |
 | `agents/qa-mapper.md`, `agents/qa-security.md` | QA's screen mapper (Haiku) and the security review of the diff |
 | `agents/scout.md` | `workflow:scout`: cheap Haiku lookups over long logs or unfamiliar code |
 | `skills/brief/` | How the main session briefs a subagent: shape versus fill, the model per unit and the `Sonnet because:` line, the template with its unit and trailers, its checks, and what to do on a miss or a QA reject |
-| `skills/qa/` | How a slice is QA'd with `qa verify`: four outcomes gated only by the brief's criteria and a Blocker list, incremental rounds with a cap, escapes and the retro, the published report |
+| `skills/qa/` | How a slice is QA'd with `qa verify`: four outcomes gated only by the brief's criteria and a Blocker list, incremental rounds with a cap, a code review first, escapes and the retro, the whole-app walk, the published report |
 | `qa/` | The QA engine (`qa/bin/qa`): scripts run, walk, capture and diff with zero model calls; the reviewer, eyes and mapper run as headless sessions. Its own tests are in `qa/test/` |
 | `skills/uiux/` | shadcn/ui components, one set of shared patterns, calm card-based structure, the size hierarchy and the phone-first checklist. Carries shadcn's docs for every base library (Radix, Base UI, React Aria); `scripts/refresh.mjs` re-pulls them once they're 90 days old |
 | `skills/database/` | Data layer and backend security: RLS per request, on plain Postgres and on Supabase; every route in one table, swept |
@@ -92,6 +92,13 @@ with it:
   asked only for correct data and states, the screens came back as plain lists of text, and the
   fault was the brief, not the model that built them. When the brief named what's primary on each
   screen and pointed at two finished reference screens, every model built well.
+- **The main session builds one example of each pattern.** Where small models built every first screen,
+  the screens met their criteria and still looked wrong to the owner within minutes: taste doesn't
+  survive a brief. Where the main session kept every example with no limit, it wrote most of the code.
+  So: one per pattern, then hand over.
+- **Browser proof for anything seen or done.** An editor passed QA on component tests and was unusable
+  when the owner opened it. A later walk of the whole app with real content found about ten problems no
+  slice's QA had reported.
 - **Haiku by default, at `high`.** The same brief ran on Sonnet and on Haiku, twice. Eight screens:
   Haiku $0.11 against Sonnet $1.12, comparable. Seventeen screens: Haiku $0.21 against Sonnet $3.43,
   comparable, once the brief stated its working directory; the run that lacked it edited the wrong

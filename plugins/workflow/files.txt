@@ -161,6 +161,7 @@ skills/qa/map.md
 skills/qa/setup.md
 skills/qa/standing.md
 skills/qa/verify.md
+skills/qa/walk.md
 skills/security/SKILL.md
 skills/security/docs/review.md
 skills/security/docs/stacks/go.md

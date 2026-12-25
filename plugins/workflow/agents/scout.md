@@ -2,7 +2,7 @@
 name: scout
 description: "Cheap lookups for the main session or an implementer over something too big to read in their own context: a long CI or test log (what failed and where), a large unfamiliar area of code, which files a change would touch. Returns locations and quoted lines only, never interpretation; never edits. Not for what one grep or a filtered log answers."
 model: haiku
-effort: low
+effort: medium
 tools: Bash, Read, Grep, Glob
 ---
 

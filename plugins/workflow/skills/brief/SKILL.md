@@ -24,29 +24,28 @@ is a unit where what's left can't be written down in advance (step 2).
 
 ## 2. Shape versus fill: who does the unit
 
-**The main session writes only what defines the shape: interfaces, types, seams, scaffolding, a
-non-negotiable's logic, and any design call that can't be briefed. Subagents write everything that
-fills it, including the first instance of a repeated pattern.** There is no "under ~100 lines is the
-main session's" and no "one finished example first": those rules grew until the main session wrote
-most of the code. What costs is not the output price but that every file the main session reads and
-every line it writes is re-read on every later call.
+**The main session writes what defines the shape: interfaces, types, seams, scaffolding, a
+non-negotiable's logic, any design call that can't be briefed, and one example of each new pattern.
+Subagents write everything that fills it.** The example carries the taste (layout, hierarchy, wording,
+how a state looks), which a brief can't hold and a small model doesn't supply. Every file the main
+session reads and every line it writes is re-read on every later call, so the example has a hard limit:
+**one unit per pattern, then hand over.** A pattern the project already has a finished example of needs
+no new one.
 
 The pattern for repeated work:
 
 1. The main session commits the contract (the shape units in the unit table).
-2. **A Haiku implementer writes the example unit** from the contract and the brief, once they specify
-   it: names, keys, behaviour, edge cases. Its reads are thrown away instead of sitting in the main
-   session's context. A contract that leaves a detail open is finished first; that's not a reason
-   for Sonnet.
-3. **The main session reviews the example once** and accepts it as the template, or sends it back
-   with one correction.
-4. **Haiku copies it**, in parallel, one batch per implementer (step 6).
+2. **The main session builds the example unit**, whole: its states and edge cases, checked running (a
+   screen at the project's sizes, in a browser), and commits it.
+3. **Haiku copies it**, in parallel, one batch per implementer (step 6). Each brief names the example
+   and every way its unit differs. A contract that leaves a detail open is finished first; that's not a
+   reason for Sonnet.
 
 Choose the model per unit. The goal is **one run, on the cheapest model a complete brief allows**, not
 many cheap runs and not one expensive one:
 
 - **Haiku at `high`** (`workflow:implementer`'s default: leave `model` out) for anything the brief can
-  fully specify: the example unit, copies of it, tests to criteria, ports, boilerplate, fixtures, a
+  fully specify: copies of a finished example, tests to criteria, ports, boilerplate, fixtures, a
   fix already worked out. Long, repetitive, many files, long fixture setup: all Haiku work. Measured
   runs came out 10 to 16 times cheaper than Sonnet for comparable work. At `low` and `medium` it
   sometimes reports a change done without running a check.
@@ -62,8 +61,9 @@ many cheap runs and not one expensive one:
   **No line, no Sonnet:** a hook refuses a Sonnet implementer whose brief lacks it, and its message
   says what to add. "Long", "repetitive", "tests" and "the example" never qualify, and neither does a
   contract with a detail still open.
-- **The main session** only for the shape. If it catches itself writing a screen, a handler or a test,
-  it stops and briefs it. A unit planned for an implementer but finished by the main session is a
+- **The main session** for the shape, the example units, and a fix smaller than the brief it would take
+  (a few lines, in a file it already has in context). If it catches itself writing a second screen,
+  handler or test of a kind, it stops and briefs it. A unit planned for an implementer but finished by the main session is a
   deviation the PR explains.
 - **Test runs are the main session's.** A run expected to end within ten minutes runs in the
   foreground with a timeout; a longer one runs in the background and the session waits for its one
@@ -102,7 +102,7 @@ Report: each file changed, each check's result, the Trailers block, anything the
 ```
 
 The main session commits each unit with those trailers (`Unit:` on a partial commit, `Done:` on the
-one that finishes it, `Built-by:`; `Built-by: main` for shape units). They are how the PR's
+one that finishes it, `Built-by:`; `Built-by: main` for shape and example units). They are how the PR's
 deviations and the Haiku share are counted, from `git log`.
 
 ## 4. Check it before sending
@@ -111,9 +111,8 @@ Each line below is a miss that happened because a brief left it unsaid:
 
 - **The outcome and every decision.** Nothing left that a reviewer would argue about. (An agent
   accepted only the settings keys it knew of, because the full set wasn't named.)
-- **What to copy.** A finished example beats a description. A unit with nothing to copy yet means
-  the example unit comes first (a Haiku implementer, from the contract), not that the main session
-  writes it.
+- **What to copy.** A finished example beats a description. A unit with nothing to copy yet
+  waits for the main session's example unit.
 - **The model.** Haiku at `high`, unless one of step 2's clauses holds and its `Sonnet because:` line
   is in the brief and on the unit-table row.
 - **The scope.** Its unit id and trailers, its files, the ones it mustn't touch, and what other
@@ -146,6 +145,10 @@ for word, since they are what make the tests honest:
 3. **Show the test fails before the fix.** Run it against the code without the change (or under the
    exact break named) and report the failing output. A test never seen red proves nothing.
 
+A criterion about what a person sees or does on a screen needs an **end-to-end test that drives the
+running app in a browser** (Playwright: open the page, tap, type, assert what shows). Component tests can
+sit beside it, never in its place: they pass on a screen nobody can use.
+
 `Done when:` is the test command, its pass count, and the red run for rule 3. QA's own checks are a
 different thing, adversarial and independent, and not an implementer's to write.
 
@@ -168,7 +171,7 @@ session once, when it ends.
 ## 7. When it comes back
 
 **Review every report and diff:** its file list, that it ran its checks, and the result itself. A
-report is a claim, not proof. Fix a small slip in shape code yourself; send anything else back
+report is a claim, not proof. Make a fix smaller than its brief yourself; send anything else back
 (below). Then commit the unit (explicit paths) with the trailers from its report.
 
 When it fell short, **ask first what the brief left unsaid.** Usually it's the brief.
@@ -189,7 +192,7 @@ carry that line into every later brief too.
 A QA REJECT is a miss like any other: first ask what the brief left unsaid. Then, per finding:
 
 - **The main session:** a fix that changes the shape (an interface, a seam), one with a design call in
-  it, or one touching a non-negotiable.
+  it, one touching a non-negotiable, or one smaller than the brief it would take.
 - **A new Haiku implementer:** a fix already decided, however long. Its brief names the finding, the
   verdict row and the exact change, and carries the trailers (`Unit:` of the unit it repairs).
 - **The implementer that built the part, resumed** (SendMessage), only when it finished recently and

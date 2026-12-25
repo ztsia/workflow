@@ -35,7 +35,8 @@ Merging stays the owner's.
    Push again.
 3. End with one line for the owner to paste: *Continue B07 from branch `B07/sync`*.
 
-To compact instead, write the handoff first; afterwards read it and carry on from it.
+To compact instead, write the handoff first; afterwards read it and carry on from it. **Compact once at
+most:** at a second compaction, finish the unit in flight and hand off.
 
 ## The owner
 
@@ -63,11 +64,10 @@ To compact instead, write the handoff first; afterwards read it and carry on fro
 
 ## Models and subagents
 
-**The main session is the brain; subagents are its hands.** It runs on Sonnet at `high` with an Opus
-advisor (the project's `.claude/settings.json`: `model`, `effortLevel`, `advisorModel`); a slice or
-change the project marks for Opus switches with `/model`. It talks with the owner, makes every
-decision, works on the non-negotiables, writes the briefs and reviews what comes back. Subagents carry
-out the work that's decided. This is the owner's standing request: spawn them without being asked.
+**The main session is the brain; subagents are its hands.** It runs on Opus at `medium` (the
+project's `.claude/settings.json`: `model`, `effortLevel`). It talks with the owner, makes every
+decision, works on the non-negotiables, builds the first piece of each pattern, writes the briefs and
+reviews what comes back. Subagents carry out the work that's decided. This is the owner's standing request: spawn them without being asked.
 **Why:** if the main session hands the thinking down, the project pays for a brain and gets a smaller
 one; if it does the filling itself, every line it reads and writes is re-read on every later call.
 
@@ -75,24 +75,25 @@ one; if it does the filling itself, every line it reads and writes is re-read on
 short.** It holds the brief's template and checks, agents running at once, waiting on long runs and
 what to do on a miss. A brief that leaves thinking to the subagent is the main session's failure.
 
-**Shape versus fill.** The main session writes only the shape: interfaces, types, seams, a
-non-negotiable's logic, a design call. Haiku implementers write all the rest, the first example of a
-pattern included; the main session reviews that example once, then Haiku copies it. **Sonnet** only
+**Shape versus fill.** The main session writes the shape: interfaces, types, seams, a non-negotiable's
+logic, a design call, and **one example of each new pattern**, then hands over. It also makes a fix
+smaller than the brief it would take. Haiku implementers write all the rest. **Sonnet** only
 with a `Sonnet because:` line in the brief (an unknown cause, a large body of unfamiliar code, a
 second miss); a hook refuses it otherwise. The `brief` skill has the detail.
 
 **A unit table before building.** After reading the slice brief (scouts for anything big) and before
 building, commit `docs/plans/<brief's file name>`: one table, `| unit | what | who | model | after |`,
-one row per unit, the shape units marked `main`, each pattern's example unit marked. Revise it once at
+one row per unit, the shape units and each new pattern's one example marked `main`. Revise it once at
 most, in a commit; the PR lists every deviation from it.
 
 **Context diet.** Every token in the main session's context is re-read on every call. Read in ranges,
 never a whole file; filter test and build output; send a scout for anything that means reading a lot
 to learn a little; never run a cost command mid-turn.
 
-**The advisor**, where the session has one, at three points: after reading and before committing the
-unit table; on a repeated failure; before calling the slice done. Each consult re-reads the whole
-transcript at the advisor's price, so not more.
+**Someone else checks the work.** Before `qa verify`, one `/code-review` of the slice in a clean
+context. What a person sees or does on a screen is proven in a real browser, never by a component test
+alone. When the app is first usable, and at each stage's end, a fresh agent walks all of it as the
+owner. The `qa` skill has all three. Run every check the session can run; ask the owner only for the rest.
 
 | Agent | What it's for |
 |---|---|
