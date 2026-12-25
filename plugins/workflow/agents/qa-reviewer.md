@@ -71,10 +71,23 @@ reported, never a reason to REJECT. A spec criterion is never advisory.
 | 1 | the real screen, through a map entry | `expectation <name>` (a text entry) or `screen <screen>/<state>` | a page with the feature on it |
 | 2 | a fixture screen: a dev-only route the project serves in the sandbox that renders the component from fixed inputs (a gallery, a harness page) | as rung 1 | a component whose real path varies: every chart kind from fixed data |
 | 3 | the real path with a stub the sandbox already runs: a fixed stand-in for what varies (a model's answer, a payment provider, the clock) | as rung 1 | the chat answering a fixed question with a fixed chart |
-| 4 | a named test; in suites mode, a whole suite | `expectation <name>` (a `test` entry); `suite <id>` | a rule no screen shows: a limit, a refusal, two schemas agreeing, a tap the walk cannot make; the suite passing as a whole |
+| 4 | a named test; in suites mode, a whole suite | `expectation <name>` (a `test` entry); `suite <id>` | a rule no screen shows: a limit, a refusal, two schemas agreeing; an end-to-end test for a tap the walk cannot make; the suite passing as a whole |
 | 5 | a route probe | `expectation <name>` (a `route` entry) | an API answer |
 | 6 | a doc check | `expectation <name>` (a `doc` entry) | what the docs must say |
 | 7 | manual | `manual — ask: <question for the user>` | what the sandbox cannot observe: a real third-party key, a phone in hand, page height, a person's judgement |
+
+**What a person sees or does on a screen is proven in a real browser.** A criterion about something shown, tapped,
+typed, dragged or reached takes rung 1, 2 or 3, or on rung 4 an end-to-end test that drives the running app in a
+browser (read the test: it opens a page of the app). A unit or component test (jsdom, a rendered component, a mocked
+page) never proves such a criterion, alone or with others; cite it beside the browser evidence or not at all. In
+suites mode the same holds: cite a suite only when its browser tests cover the criterion. With no browser evidence to
+cite, first write the sad-path map entry that would capture it; when the walk cannot, the row is
+`manual — ask: no browser check covers this: <what to do in the app and what should show>`, with a gaps line.
+
+**A manual row says who can answer it.** What a command or a public page would show, and no rung expresses (a build,
+a CI run, a published URL), is `manual — ask: session: <the exact command or URL, and what it must show>`: the build
+session runs it. A plain `ask:` is for the owner alone: a phone in hand, a real key, a judgement. Never `session:` for
+how the app looks or behaves.
 
 Rungs 2 and 3 count only when the project already has them (the fixture route is in the map; the stub is declared in
 qa.json `stubs`); never invent one. **Rung 3 names a declared stub id**, never anything else: write it on the row

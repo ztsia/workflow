@@ -43,8 +43,24 @@ function transcript(name, lines) {
 test('prices: an explicit cache-read price per model, and the family rates', () => {
   assert.equal(priceOf('claude-opus-5-5').read, 0.2);
   assert.equal(priceOf('claude-haiku-5-5').in, 0.1);
-  // an unknown model is priced as Opus 5.5
+  assert.equal(priceOf('claude-sonnet-5-6').read, 0.1);
+  assert.deepEqual(priceOf('claude-opus-5-6'), { in: 4, out: 20, read: 0.2 });
+  assert.deepEqual(priceOf('claude-fable-5-2'), { in: 8, out: 40, read: 0.2 });
+  // an older version still served keeps its own price, with or without a date in its id
+  assert.deepEqual(priceOf('claude-fable-5-1'), { in: 10, out: 50, read: 0.25 });
+  assert.deepEqual(priceOf('claude-fable-5'), { in: 10, out: 50, read: 1 });
+  assert.deepEqual(priceOf('claude-fable-5-20260601'), { in: 10, out: 50, read: 1 });
+  assert.equal(priceOf('claude-sonnet-5').read, 0.2);
+  assert.equal(priceOf('fable').out, 40);
+  // an unknown model is priced as current Opus
   assert.deepEqual(priceOf('some-other-model'), { in: 4, out: 20, read: 0.2 });
+});
+
+test('a Haiku 5.5 call over 100K prompt tokens costs five times as much; one at 100K does not', () => {
+  const line = (read) => assistantLine('msg_h', { input_tokens: 0, cache_read_input_tokens: read, output_tokens: 1000 }, { model: 'claude-haiku-5-5' });
+  const cost = (read) => readTranscript(transcript(`haiku-${read}.jsonl`, [line(read)])).usd;
+  assert.ok(Math.abs(cost(100_000) - (100_000 * 0.01 + 1000 * 0.5) / 1e6) < 1e-12);
+  assert.ok(Math.abs(cost(100_001) - (5 * (100_001 * 0.01 + 1000 * 0.5)) / 1e6) < 1e-12);
 });
 
 test('a message with an advisor consult: the consult is counted and priced by its own model, and adds to usd', () => {

@@ -1,7 +1,6 @@
 {
-  "model": "sonnet",
-  "effortLevel": "high",
-  "advisorModel": "opus",
+  "model": "opus",
+  "effortLevel": "medium",
   "env": {
     "ENABLE_STOP_REVIEW": "0"
   },

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The plugin's SessionStart hook (hooks/hooks.json). Its stdout becomes context for the session, up to
-# 10,000 characters: the workflow rules (rules.md), a pointer at the handoff and, in a cloud session,
+# 10,000 characters: the workflow rules (rules.md), a pointer at the handoff, stale settings and, in a cloud session,
 # the newest unmerged slice branch whose handoff differs from main's. A project's own setup (installs,
 # a local database) goes in its own hook (templates/scripts/session-setup.sh).
 # It never fails the session: a broken step should surface when a command runs, not at startup.
@@ -37,6 +37,9 @@ echo
 # The handoff comes first for every session, local or cloud.
 [ -f docs/handoff.md ] && echo "Read docs/handoff.md before anything else, and rewrite it before you end."
 [ -n "$updated" ] && echo "$updated"
+
+# A project's own settings don't change with the plugin: name the ones from before the main session ran on Opus.
+grep -qs '"advisorModel"' .claude/settings.json && echo "This project's .claude/settings.json still sets advisorModel, which the workflow no longer uses. Unless CLAUDE.md's Overrides chose it, remove it and set \"model\": \"opus\" and \"effortLevel\": \"medium\", in a commit of its own, and tell the owner."
 
 # Everything below is cloud only.
 [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] || exit 0

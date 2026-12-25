@@ -16,7 +16,7 @@ into it.
 1. **`CLAUDE.md`** from `templates/CLAUDE.md`. Fill in what the repo and the owner have already
    said; leave the other `<…>` parts for the design sessions.
 2. **`.claude/settings.json`**: merge in `templates/settings.json` (keep every key the project has).
-   It enables `workflow@ztsia`, keeps `security-guidance` to its edit warnings and commit reviews
+   It runs the main session on Opus at `medium`, enables `workflow@ztsia`, keeps `security-guidance` to its edit warnings and commit reviews
    (`ENABLE_STOP_REVIEW=0`) and runs the project's own `scripts/session-setup.sh`.
 3. **`scripts/session-setup.sh`** from `templates/scripts/session-setup.sh`, with the project's own
    package manager and setup in place of the template's installs.
@@ -77,7 +77,8 @@ ones go. Move a project only between slices, never on a slice's branch.
    handoff and names the newest slice branch. Move `qa/mutants.ts` and `qa/limits.ts` into the shape of
    `${CLAUDE_PLUGIN_ROOT}/qa/templates/` (the `qa` skill's `setup.md`); keep `qa/escapes.md`.
 4. **`.claude/settings.json`**: merge in `templates/settings.json`, replacing the old hook that ran
-   `scripts/session-start.sh`. Add `.claude/claude-security-guidance.md` from
+   `scripts/session-start.sh`. The template's `model` and `effortLevel` replace the project's unless its
+   *Overrides* chose others, and `advisorModel` goes. Add `.claude/claude-security-guidance.md` from
    `templates/claude-security-guidance.md` if the project has none.
 5. **Check:** start a fresh session in the project and confirm it opens with the workflow rules, that
    `/agents` lists `workflow:implementer`, and that the old names are gone. Say in the PR what moved
