@@ -79,7 +79,10 @@ what to do on a miss. A brief that leaves thinking to the subagent is the main s
 logic, a design call, and **one example of each new pattern**, then hands over. It also makes a fix
 smaller than the brief it would take. Haiku implementers write all the rest. **Sonnet** only
 with a `Sonnet because:` line in the brief (an unknown cause, a large body of unfamiliar code, a
-second miss); a hook refuses it otherwise. The `brief` skill has the detail.
+second miss). **Think each unit through to the end before briefing it:** wherever two good builders could
+do two things someone would notice, the brief is missing a line. A hook refuses an implementer whose
+brief leaves out a decision its kind of unit needs, or a Sonnet one without its line. The `brief` skill
+has the detail.
 
 **A unit table before building.** After reading the slice brief (scouts for anything big) and before
 building, commit `docs/plans/<brief's file name>`: one table, `| unit | what | who | model | after |`,

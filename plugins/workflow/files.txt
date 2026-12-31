@@ -6,6 +6,7 @@ agents/qa-reviewer.md
 agents/qa-security.md
 agents/scout.md
 files.txt
+hooks/brief-check.mjs
 hooks/hooks.json
 hooks/implementer-model.mjs
 hooks/pre-compact.mjs
@@ -148,6 +149,7 @@ scripts/cloud-setup.sh
 scripts/session-start.sh
 scripts/usage.mjs
 skills/brief/SKILL.md
+skills/brief/example.md
 skills/database/SKILL.md
 skills/llm/SKILL.md
 skills/llm/docs/calls.md
@@ -474,6 +476,7 @@ templates/api/timing.ts
 templates/claude-security-guidance.md
 templates/scripts/session-setup.sh
 templates/settings.json
+test/brief-check.test.mjs
 test/implementer-model.test.mjs
 test/pre-compact.test.mjs
 test/usage.test.mjs
