@@ -10,7 +10,7 @@ from the projects that proved it (Sen's build first).
 |---|---|
 | `rules.md` | The workflow's rules: handoff rotation, one brief one branch, the owner's rules, the main session as the brain. Loaded into every session by the hook, under its 10,000-character limit |
 | `hooks/hooks.json`, `scripts/session-start.sh` | The SessionStart hook: the rules, a pointer at the handoff and, in the cloud, the newest slice branch |
-| `hooks/implementer-model.mjs` | Refuses a Sonnet `workflow:implementer` whose brief has no `Sonnet because:` line |
+| `hooks/implementer-model.mjs`, `hooks/brief-check.mjs` | Refuses a `workflow:implementer`, sent by an Agent call or a workflow's script, whose brief leaves out a decision its kind of unit needs, or that runs on Sonnet with no `Sonnet because:` line |
 | `hooks/pre-compact.mjs` | Tells a compaction what to keep: the brief, the unit table, units in flight, decisions, the QA round; from the second one on, to hand off |
 | `agents/implementer.md` | `workflow:implementer`: carries out a unit already decided; Haiku at high effort by default, Sonnet only with a `Sonnet because:` line in its brief |
 | `agents/qa-reviewer.md` | `workflow:qa-reviewer`: QA's planner and judge, run headless by `qa verify`. Plans evidence for each acceptance criterion from the brief alone, then rules on what the scripts gathered |
@@ -105,6 +105,12 @@ with it:
   checkout. Every Haiku slip so far traced to something the brief left unsaid. Per token Haiku is a
   twentieth of Sonnet's price, so `high` effort still leaves it about ten times cheaper, and
   Anthropic's docs recommend `high` for long agent tasks and strict instruction following.
+- **A brief settles everything, and the implementer asks before it builds.** The brief rules were advice,
+  and only the model was checked. A workflow's agents never reached the hook at all, though every batch
+  went through one. A small unit was then given to Haiku with two gaps in its brief: told to *stop if
+  it's ambiguous*, it guessed three times in three and said so afterwards. Told to read the brief cold
+  and ask before editing, it asked. With a complete brief it built the unit without a question. A hook
+  can see that a decision is written, not that it is right, so the skill's cold read comes first.
 - **Calm, card-based screens.** An owner's phone review found screens correct but plain: facts and
   actions drawn alike, no icons, nothing primary. The structure rules in `uiux` fixed it across
   forty screens in one pass, built by five agents from one set of blocks.

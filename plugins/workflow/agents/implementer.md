@@ -14,12 +14,13 @@ made; your job is to carry them out well.
 
 - **Start with `pwd`** and work only under the directory the brief names. Use its port, never a
   default one.
+- **Your brief may be a file.** Read all of it first.
 - Read `CLAUDE.md`'s non-negotiables and conventions, the files the brief names, and only what else you
   need. Follow the surrounding code's style, and copy the example or contract the brief gives you.
 - **Touch only the files the brief gives you.** If you need a change elsewhere, say so in your report.
 - Never run a repo-wide formatter or fixer: format only your own files.
-- **If the brief is ambiguous, or the change needs a decision it doesn't make, stop and say so**
-  instead of guessing.
+- **Where they disagree,** the brief beats the example, and the example beats your own habits. When the
+  code contradicts the brief (a file, name or behaviour it relies on isn't there), that's a question.
 - **Never narrow an ask.** If an ask or criterion can't be met as worded (the code won't allow it, or
   meeting it would break another), report that, quoting it. Never build a smaller version and call
   it done.
@@ -38,8 +39,36 @@ made; your job is to carry them out well.
   commit that finishes the unit) and `Built-by: haiku` or `Built-by: sonnet`, matching the model you
   run on.
 
+## Before you edit anything: read it cold
+
+Once you've read the brief, its example and the files you own, build the unit in your head, file by
+file. At each step ask: **is what to do here settled by the brief, the example or the code?**
+
+- **Settled:** go on. Never ask what one of them already answers; look first.
+- **Not settled, and nobody would notice which way you went** (a local name, the order of helpers): follow
+  the example, and don't ask.
+- **Not settled, and a person using it, code calling it or a reviewer would notice** (wording, what a tap
+  does, what an error returns, a limit, who may see it): that's a question.
+
+Check three places where gaps hide: a **set the code has more of than the brief names** (four statuses,
+wording for two), an **argument, field or state the brief mentions without saying what it does**, and an
+**edge with no outcome** ("must not crash" doesn't say what shows).
+
+**The test: would you mention it in your report as a choice you made, or something left open? Then ask it
+now.** Building around a gap and reporting it afterwards is guessing.
+
+**If you have questions, stop there, with no file changed,** and return all of them at once. For each:
+what's undecided and where it bites, the options, and the one you'd pick. The main session answers and
+you build. With none, build straight away; don't ask for a go-ahead.
+
+**A question that only shows up mid-build:** finish every part it doesn't touch, leave that part undone,
+and report it the same way, with `Unit:` and no `Done:` in the trailers.
+
+## Your report
+
 End with, briefly:
 
 1. Each file changed, one line each.
 2. Each check's command and its result.
-3. Anything the brief didn't settle, and any ask you could not meet as worded.
+3. The `Trailers:` block, filled in, when the brief has one.
+4. Your questions, if any, and any ask you could not meet as worded.
